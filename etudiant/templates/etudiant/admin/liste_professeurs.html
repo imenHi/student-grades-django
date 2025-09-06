@@ -1,0 +1,45 @@
+{% extends "etudiant/base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="card shadow-lg rounded-4 border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4">
+            <h3 class="mb-0"><i class="bi bi-person-badge"></i> Liste des Professeurs</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th><i class="bi bi-person"></i> Prénom</th>
+                            <th><i class="bi bi-person"></i> Nom</th>
+                            <th><i class="bi bi-envelope"></i> Email</th>
+                            <th><i class="bi bi-book"></i> Matière</th>
+                            <th><i class="bi bi-trash"></i> Action</th>  <!-- Colonne pour l'icône de suppression -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prof in professeurs %}
+                        <tr>
+                            <td>{{ prof.prenom }}</td>
+                            <td>{{ prof.nom }}</td>
+                            <td>{{ prof.email }}</td>
+                            <td>{{ prof.matiere.nom }}</td>
+                            <td>
+                                <a href="{% url 'supprimer_professeur' prof.id %}" class="text-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-muted">Aucun professeur enregistré.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <title>Connexion Admin</title>
+    <link rel="stylesheet" href="{% static 'etudiant/css/bootstrap.css' %}">
+    <style>
+        body {
+            background-color: #f6cfea;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .login-box {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .login-box h4 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <form method="post" class="login-box">
+        {% csrf_token %}
+        <h4>Connexion Admin</h4>
+
+        {% if error %}
+            <div class="alert alert-danger text-center">{{ error }}</div>
+        {% endif %}
+
+        <div class="form-group mb-3">
+            <label>Nom d'utilisateur</label>
+            <input type="text" name="username" class="form-control" required>
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Mot de passe</label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-dark w-100">Se connecter</button>
+    </form>
+</body>
+</html>

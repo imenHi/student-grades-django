@@ -1,0 +1,64 @@
+{% extends 'etudiant/etudiants/base_etudiant.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="text-light">🔑 Changer Mot de Passe</h3>
+
+    <!-- Notifications -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %} alert-dismissible fade show mt-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" class="card p-4 shadow mt-3 bg-dark text-white" onsubmit="return validatePassword()">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="ancien_mdp" class="form-label">Ancien mot de passe</label>
+            <input type="password" name="ancien_mdp" id="ancien_mdp" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="nouveau_mdp" class="form-label">Nouveau mot de passe</label>
+            <input type="password" name="nouveau_mdp" id="nouveau_mdp" class="form-control" required>
+            <button type="button" onclick="togglePasswordVisibility('nouveau_mdp')" class="btn btn-outline-secondary btn-sm mt-2">👁️ Afficher</button>
+        </div>
+
+        <div class="mb-3">
+            <label for="confirmer_mdp" class="form-label">Confirmer nouveau mot de passe</label>
+            <input type="password" name="confirmer_mdp" id="confirmer_mdp" class="form-control" required>
+            <button type="button" onclick="togglePasswordVisibility('confirmer_mdp')" class="btn btn-outline-secondary btn-sm mt-2">👁️ Afficher</button>
+        </div>
+
+        <button type="submit" class="btn btn-success">✅ Mettre à jour</button>
+    </form>
+</div>
+
+<script>
+    // Fonction pour valider que le mot de passe et la confirmation correspondent
+    function validatePassword() {
+        var newPassword = document.getElementById('nouveau_mdp').value;
+        var confirmPassword = document.getElementById('confirmer_mdp').value;
+        
+        if (newPassword !== confirmPassword) {
+            alert("Les mots de passe ne correspondent pas !");
+            return false; // Empêche l'envoi du formulaire
+        }
+        return true; // Permet l'envoi du formulaire
+    }
+
+    // Fonction pour afficher/masquer les mots de passe
+    function togglePasswordVisibility(id) {
+        var passwordField = document.getElementById(id);
+        var type = passwordField.type === "password" ? "text" : "password";
+        passwordField.type = type;
+    }
+</script>
+
+{% endblock %}

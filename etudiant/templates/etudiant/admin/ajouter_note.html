@@ -1,0 +1,113 @@
+{% extends "etudiant/base.html" %}
+
+{% block content %}
+  <div class="container mt-4">
+    <h2>Ajouter une Note</h2>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if messages %}
+        <div class="alert alert-danger">
+          <ul>
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          <ul>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <!-- Étudiant -->
+      <div class="form-group mb-3">
+        <label for="id_etudiant">Étudiant</label>
+        <select name="etudiant" id="id_etudiant" class="form-control" onchange="updateStudentInfo()">
+          <option value="">---------</option>
+          {% for etudiant in form.fields.etudiant.queryset %}
+            <option value="{{ etudiant.id }}" data-nom="{{ etudiant.last_name }}" data-prenom="{{ etudiant.name }}" data-CIN="{{ etudiant.CIN }}" data-email="{{ etudiant.email }}">
+              {{ etudiant.name }} {{ etudiant.last_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Prénom -->
+      <div class="form-group mb-3">
+        <label>Prénom</label>
+        <input type="text" id="prenom" class="form-control" readonly>
+      </div>
+
+      <!-- Nom -->
+      <div class="form-group mb-3">
+        <label>Nom</label>
+        <input type="text" id="nom" class="form-control" readonly>
+      </div>
+
+      <!-- CIN -->
+      <div class="form-group mb-3">
+        <label>CIN</label>
+        <input type="text" id="CIN" class="form-control" readonly>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group mb-3">
+        <label>Email</label>
+        <input type="text" id="email" class="form-control" readonly>
+      </div>
+
+      <!-- Matière -->
+      <div class="form-group mb-3">
+        <label for="id_matiere">Matière</label>
+        <select name="matiere" id="id_matiere" class="form-control">
+          <option value="">---------</option>
+          {% for matiere in matieres %}
+            <option value="{{ matiere.id }}">{{ matiere.nom }}</option>
+          {% endfor %}
+        </select>
+        {% for error in form.matiere.errors %}
+          <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <!-- Note -->
+      <div class="form-group mb-3">
+        {{ form.note.label_tag }}
+        {{ form.note }}
+        {% for error in form.note.errors %}
+          <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+
+    <a href="{% url 'liste_notes' %}" class="btn btn-secondary mt-2">Voir toutes les notes</a>
+  </div>
+
+  <script>
+    function updateStudentInfo() {
+      const select = document.getElementById("id_etudiant");
+      const selectedOption = select.options[select.selectedIndex];
+
+      document.getElementById("prenom").value = selectedOption.getAttribute("data-prenom") || "";
+      document.getElementById("nom").value = selectedOption.getAttribute("data-nom") || "";
+      document.getElementById("CIN").value = selectedOption.getAttribute("data-CIN") || "";
+      document.getElementById("email").value = selectedOption.getAttribute("data-email") || "";
+    }
+  </script>
+{% endblock %}

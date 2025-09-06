@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 12px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f0f0f0;
+        }
+
+        th:nth-child(1), td:nth-child(1) { width: 20%; }  /* Nom */
+        th:nth-child(2), td:nth-child(2) { width: 20%; }  /* Prénom */
+        th:nth-child(3), td:nth-child(3) { width: 15%; }  /* CIN */
+        th:nth-child(4), td:nth-child(4) { width: 25%; }  /* Email */
+        th:nth-child(5), td:nth-child(5) { width: 10%; }  /* Note */
+        th:nth-child(6), td:nth-child(6) { width: 15%; }  /* Date - Enlarged */
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <p><strong>Professeur : </strong>{{ professeur.prenom }} {{ professeur.nom }}</p>
+        <p><strong>Matière : </strong>{{ professeur.matiere }}</p>
+    </div>
+
+    <h2>Liste des Notes</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>CIN</th>
+                <th>Email</th>
+                <th>Note</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for note in notes %}
+            <tr>
+                <td>{{ note.etudiant.name }}</td>
+                <td>{{ note.etudiant.last_name }}</td>
+                <td>{{ note.etudiant.CIN }}</td>
+                <td>{{ note.etudiant.email }}</td>
+                <td><strong>{{ note.note|floatformat:2 }}</strong></td>
+                <td>{{ note.date_creation|date:"d/m/Y H:i" }}</td> <!-- Format de date ajouté ici -->
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center;">Aucune note disponible</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

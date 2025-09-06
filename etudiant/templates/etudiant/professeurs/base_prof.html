@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Interface Professeur</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Styles par défaut (mode clair) */
+        body {
+            background-color: #fff;
+            color: #222;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .sidebar {
+            background-color: #f8f9fa;
+            height: 100vh;
+            padding-top: 30px;
+            position: fixed;
+            width: 250px;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            transition: background-color 0.3s;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #222;
+            padding: 15px 25px;
+            text-decoration: none;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #e9ecef;
+            color: #007bff;
+        }
+
+        .profile-photo {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #222;
+            display: block;
+            margin: 0 auto 20px auto;
+            transition: border-color 0.3s;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px 30px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-top: 30px;
+            transition: color 0.3s;
+        }
+
+        /* Mode sombre */
+        body.dark {
+            background-color: #121212;
+            color: #f1f1f1;
+        }
+
+        body.dark .sidebar {
+            background-color: #1f1f2e;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+        }
+
+        body.dark .sidebar a {
+            color: #f1f1f1;
+        }
+
+        body.dark .sidebar a:hover,
+        body.dark .sidebar a.active {
+            background-color: #292940;
+            color: #1abc9c;
+        }
+
+        body.dark .profile-photo {
+            border-color: #f1f1f1;
+        }
+
+        body.dark .main-content {
+            background-color: #181826;
+            color: #f1f1f1;
+        }
+
+        body.dark footer {
+            color: #aaa;
+        }
+
+        /* Bouton toggle mode clair/sombre */
+        #toggle-darkmode {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 10px 15px;
+            margin: 10px 25px;
+            transition: color 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="text-center">
+            {% if professeur.photo %}
+                <img src="{{ professeur.photo.url }}" alt="Profil" class="profile-photo">
+            {% else %}
+                <img src="{% static 'default_prof.png' %}" alt="Profil" class="profile-photo">
+            {% endif %}
+            <p class="fw-bold mt-2">{{ professeur.name }} {{ professeur.last_name }}</p>
+            <p class="text-muted small">{{ professeur.matiere }}</p>
+        </div>
+
+        <button id="toggle-darkmode" title="Basculer mode clair/sombre">🌙 </button>
+
+        <a href="{% url 'ajouter_note_prof' %}" class="{% if request.resolver_match.url_name == 'ajouter_note_prof' %}active{% endif %}">
+            <i class="bi bi-plus-circle"></i> Ajouter Note
+        </a>
+        <a href="{% url 'liste_notes_prof' %}" class="{% if request.resolver_match.url_name == 'liste_notes_prof' %}active{% endif %}">
+            <i class="bi bi-list-ul"></i> Liste des Notes
+        </a>
+        <a href="{% url 'logout_prof' %}">
+            <i class="bi bi-box-arrow-right"></i> Déconnexion
+        </a>
+    </div>
+
+    <div class="main-content">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <footer>
+        <p>&copy; 2025 - Interface Professeur | Projet Gestion Étudiants</p>
+    </footer>
+
+<script>
+    const toggleBtn = document.getElementById('toggle-darkmode');
+
+    // Charger la préférence enregistrée (si tu veux persister)
+    if (localStorage.getItem('darkmode') === 'enabled') {
+        document.body.classList.add('dark');
+        toggleBtn.textContent = '☀️ ';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        if (document.body.classList.contains('dark')) {
+            toggleBtn.textContent = '☀️ ';
+            localStorage.setItem('darkmode', 'enabled');
+        } else {
+            toggleBtn.textContent = '🌙 ';
+            localStorage.setItem('darkmode', 'disabled');
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{% extends 'etudiant/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">Ajouter une Matière</h2>
+
+    <form method="post" class="mb-4">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="nom" class="form-label">Nom de la matière :</label>
+            <input type="text" name="nom" id="nom" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-success">Ajouter</button>
+    </form>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <hr>
+
+    <h3 class="mb-3">Liste des Matières</h3>
+    <ul class="list-group">
+        {% for matiere in matieres %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ matiere.nom }}
+                <!-- Bouton supprimer avec déclenchement du modal -->
+                <button
+                    class="btn btn-sm btn-danger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal{{ matiere.id }}"
+                >    
+                    🗑 
+                </button>
+
+                <!-- Modal de confirmation -->
+                <div class="modal fade" id="confirmDeleteModal{{ matiere.id }}" tabindex="-1" aria-hidden="true">
+
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="confirmDeleteModalLabel{{ matiere.id }}">Confirmer la suppression</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                Êtes-vous sûr de vouloir supprimer la matière <strong>{{ matiere.nom }}</strong> ?
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <form method="POST" action="{% url 'supprimer_matiere' matiere.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger">Confirmer</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        {% empty %}
+            <li class="list-group-item">Aucune matière ajoutée pour le moment.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

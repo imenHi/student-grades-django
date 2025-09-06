@@ -1,0 +1,171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Interface Étudiant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #fff;
+            color: #222;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: #f8f9fa;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 30px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 25px;
+            text-decoration: none;
+            color: #222;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar a:hover {
+            background-color: #e2e6ea;
+            color: #0d6efd;
+            border-radius: 8px;
+        }
+
+        .profile-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #333;
+            display: block;
+            margin: 0 auto 10px auto;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px 30px;
+        }
+
+        /* Dark Mode */
+        body.dark {
+            background-color: #121212;
+            color: #f1f1f1;
+        }
+
+        body.dark .sidebar {
+            background-color: #1f1f2e;
+        }
+
+        body.dark .sidebar a {
+            color: #f1f1f1;
+        }
+
+        body.dark .sidebar a:hover {
+            background-color: #292940;
+            color: #1abc9c;
+        }
+
+        body.dark .profile-photo {
+            border-color: #f1f1f1;
+        }
+
+        #toggle-darkmode {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        #photo-input {
+            display: none;
+        }
+
+        .toast {
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="toggle-darkmode" title="Basculer mode clair/sombre">🌙</button>
+
+    <div class="sidebar text-center">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="photo-input" style="cursor: pointer;">
+                {% if user.photo %}
+                    <img src="{{ user.photo.url }}" alt="Photo de profil" class="profile-photo" id="profile-pic">
+                {% else %}
+                    <img src="{% static 'default_prof.png' %}" alt="Photo" class="profile-photo" id="profile-pic">
+                {% endif %}
+            </label>
+            <input type="file" name="photo" id="photo-input" accept="image/*" onchange="this.form.submit();">
+        </form>
+        <h5>{{ user.name }} {{ user.last_name }}</h5>
+        <hr>
+        <a href="{% url 'etudiant_profil' %}"><i class="bi bi-person"></i> Mon Profil</a>
+        <a href="{% url 'etudiant_notes' %}"><i class="bi bi-file-earmark-text"></i> Mes Notes</a>
+        <a href="{% url 'etudiant_logout' %}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+    </div>
+
+    <div class="main-content">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    {% if messages %}
+    <div class="position-fixed top-0 end-0 p-3">
+        {% for message in messages %}
+        <div class="toast show fade bg-success text-white">
+            <div class="toast-header bg-success text-white">
+                ✅ Succès
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
+            </div>
+            <div class="toast-body">
+                {{ message }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Dark mode toggle
+    const toggleBtn = document.getElementById('toggle-darkmode');
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        document.body.classList.add('dark');
+        toggleBtn.textContent = '☀️';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const enabled = document.body.classList.contains('dark');
+        localStorage.setItem('darkMode', enabled ? 'enabled' : 'disabled');
+        toggleBtn.textContent = enabled ? '☀️' : '🌙';
+    });
+
+    // Toast init
+    document.querySelectorAll('.toast').forEach(t => new bootstrap.Toast(t).show());
+
+    // Photo preview
+    document.getElementById('photo-input').addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+            document.getElementById('profile-pic').src = URL.createObjectURL(file);
+        }
+    });
+</script>
+</body>
+</html>

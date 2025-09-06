@@ -1,0 +1,38 @@
+{% extends 'etudiant/professeurs/base_prof.html' %}
+{% load static %}
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<form method="POST" action="{% url 'edit_profil' %}" enctype="multipart/form-data" style="text-align: center;">
+    {% csrf_token %}
+    <label for="photo-input">
+        {% if professeur.photo %}
+            <img id="profile-pic" src="{{ professeur.photo.url }}" alt="Photo de profil"
+                 style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%; border: 3px solid #00bcd4; margin-bottom: 20px; cursor: pointer;">
+        {% else %}
+            <img id="profile-pic" src="{% static 'default_prof.png' %}" alt="Photo par défaut"
+                 style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%; border: 3px solid #00bcd4; margin-bottom: 20px; cursor: pointer;">
+        {% endif %}
+    </label>
+    <input type="file" name="photo" id="photo-input" accept="image/*" onchange="this.form.submit();" style="display: none;">
+</form>
+
+<h2 style="text-align:center;">Bienvenue {{ professeur.prenom }} {{ professeur.nom }}</h2>
+<p style="text-align:center;">Matière : {{ professeur.matiere }}</p>
+
+<div style="text-align:center; margin-top: 20px;">
+    <a href="{% url 'edit_profil' %}" class="btn">✏️ Modifier mes infos</a>
+    <a href="{% url 'changer_mot_de_passe_professeur' %}" class="btn">🔒 Changer mot de passe</a>
+</div>
+
+<script>
+    const input = document.getElementById('photo-input');
+    const preview = document.getElementById('profile-pic');
+    input.addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'etudiant/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h4 class="text-center alert alert-info">Montrer les informations de l'étudiant</h4>
+    {% if etudiants %}
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Prénom</th>
+                <th>Nom</th>
+                <th>CIN</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for st in etudiants %}
+            <tr>
+                <td>{{ st.id }}</td>
+                <td>{{ st.name }}</td>
+                <td>{{ st.last_name }}</td>
+                <td>{{ st.CIN }}</td>
+                <td>{{ st.email }}</td>
+                
+                <td>
+                    <a href="{% url 'updatedata' st.id %}" class="btn btn-warning btn-sm">Modifier</a>
+
+                    <!-- Bouton Supprimer -->
+                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirm{{ st.id }}">Supprimer</button>
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="confirm{{ st.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header bg-danger text-white">
+                                    <h5 class="modal-title">Confirmer la suppression</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    Supprimer l'étudiant <strong>{{ st.name }} {{ st.last_name }}</strong> ?
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                    <form method="POST" action="{% url 'deletedata' st.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger">Confirmer</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <h4 class="text-center alert alert-warning">Pas d'enregistrement</h4>
+    {% endif %}
+</div>
+{% endblock %}

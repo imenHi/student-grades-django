@@ -1,0 +1,61 @@
+{% extends 'etudiant/base.html' %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="row">
+    <div class="col-sm-6 offset-sm-3">
+        <h4 class="text-center alert alert-info">Ajouter un nouveau étudiant</h4>
+
+        <!-- 🔴 Bloc pour afficher les messages d'erreur/succès -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <!-- Nom -->
+            <div class="mb-4">
+                <label class="form-label fw-bold" style="font-size: 1.1rem;">{{ form.name.label }}</label>
+                {{ form.name|add_class:"form-control form-control-lg" }}
+                {% for err in form.name.errors %}
+                    <div class="text-danger mt-1">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Prénom -->
+            <div class="mb-4">
+                <label class="form-label fw-bold" style="font-size: 1.1rem;">{{ form.last_name.label }}</label>
+                {{ form.last_name|add_class:"form-control form-control-lg" }}
+                {% for err in form.last_name.errors %}
+                    <div class="text-danger mt-1">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- CIN -->
+            <div class="mb-4">
+                <label class="form-label fw-bold" style="font-size: 1.1rem;">{{ form.CIN.label }}</label>
+                {{ form.CIN|add_class:"form-control form-control-lg" }}
+                {% for err in form.CIN.errors %}
+                    <div class="text-danger mt-1">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Email -->
+            <div class="mb-4">
+                <label class="form-label fw-bold" style="font-size: 1.1rem;">{{ form.email.label }}</label>
+                {{ form.email|add_class:"form-control form-control-lg" }}
+                {% for err in form.email.errors %}
+                    <div class="text-danger mt-1">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-success btn-lg">Ajouter</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

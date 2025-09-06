@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmation Suppression</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .modal {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal h2 {
+            color: #c0392b;
+        }
+
+        .modal p {
+            margin: 20px 0;
+        }
+
+        .modal button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+
+        .btn-cancel {
+            background-color: #bdc3c7;
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal">
+        <h2>⚠️ Confirmation</h2>
+        <p>Voulez-vous vraiment supprimer la note de <strong>{{ note.etudiant.name }} {{ note.etudiant.last_name }}</strong> ?</p>
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn-delete">Oui, Supprimer</button>
+            <button class="btn-cancel"><a href="{% url 'liste_notes_prof' %}">Annuler</a></button>
+        </form>
+    </div>
+</body>
+</html>

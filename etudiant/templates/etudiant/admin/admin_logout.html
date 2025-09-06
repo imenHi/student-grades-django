@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion Admin</title>
+    <link rel="stylesheet" href="{% static 'etudiant/css/bootstrap.css' %}">
+</head>
+<body class="d-flex justify-content-center align-items-center" style="height: 100vh; background-color: #f8f9fa;">
+    <form method="post" class="border p-4 bg-white shadow-sm">
+        {% csrf_token %}
+        <h4 class="mb-3 text-center">Déonnexion Admin</h4>
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+    </form>
+</body>
+</html>

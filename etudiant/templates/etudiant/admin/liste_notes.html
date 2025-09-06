@@ -1,0 +1,133 @@
+{% extends "etudiant/base.html" %}
+{% load custom_tags %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="card shadow rounded-4">
+    <div class="card-body">
+      <h2 class="card-title mb-4 text-primary">📚 Notes et Moyennes des Étudiants</h2>
+
+      <form method="get" class="mb-4 d-flex align-items-center">
+        <input type="text" name="q" placeholder="Rechercher par nom, prénom, email ou CIN..." value="{{ query }}" class="form-control me-2 rounded-3 shadow-sm" style="max-width: 400px;">
+        <button type="submit" class="btn btn-outline-primary me-2">🔎 Rechercher</button>
+      </form>
+
+      <div class="table-responsive rounded-4 shadow-sm">
+        <div class="mb-4 d-flex justify-content-end gap-2">
+          <a href="{% url 'export_notes_pdf' %}" class="btn btn-danger">📄 Exporter PDF</a>
+          <a href="{% url 'export_notes_excel' %}" class="btn btn-success">📊 Exporter Excel</a>
+          <a href="{% url 'export_notes_csv' %}" class="btn btn-warning">📝 Exporter CSV</a>
+        </div>
+
+        <table class="table table-hover align-middle text-center">
+          <thead class="table-primary">
+            <tr>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>Email</th>
+              <th>CIN</th>
+              {% for matiere in matieres %}
+                <th>{{ matiere.nom }}</th>
+              {% endfor %}
+              <th>Moyenne</th>
+              <th>Mention</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for etudiant in students_data %}
+              <tr>
+                <td>{{ etudiant.last_name }}</td>
+                <td>{{ etudiant.name }}</td>
+                <td>{{ etudiant.email }}</td>
+                <td>{{ etudiant.CIN }}</td>
+                {% for matiere in matieres %}
+                  <td>
+                    {% with note=etudiant.notes|get_item:matiere.id %}
+                      <!-- Affichage de la note avec les boutons modifier et supprimer -->
+                      {% if note %}
+                        {{ note }}
+                        <br>
+                        <!-- Icônes pour modifier et supprimer la note -->
+                        <a href="{% url 'modifier_note' etudiant.id matiere.id %}" class="btn btn-sm btn-warning">✏️</a>
+                        <!-- Bouton supprimer avec déclenchement du modal -->
+                <button
+                class="btn btn-sm btn-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal{{ matiere.id }}"
+            >    
+                🗑 
+            </button>
+
+            <!-- Modal de confirmation -->
+            <div class="modal fade" id="confirmDeleteModal{{ matiere.id }}" tabindex="-1" aria-hidden="true">
+
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirmDeleteModalLabel{{ matiere.id }}">Confirmer la suppression</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Êtes-vous sûr de vouloir supprimer la note <strong>{{ matiere.nom }}</strong> ?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <form method="POST" action="{% url 'supprimer_note'  matiere.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Confirmer</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                      {% else %}
+                        -
+                      {% endif %}
+                    {% endwith %}
+                  </td>
+                {% endfor %}
+                <td>{{ etudiant.moyenne|default:"-" }}</td>
+                <td>{{ etudiant.mention }}</td>
+                <td>
+                  <!-- Cette colonne contient les actions globales pour les étudiants -->
+                  <!-- Actions supplémentaires peuvent être ajoutées ici si nécessaire -->
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="{{ matieres|length|add:'7' }}">Aucun étudiant trouvé.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}">⬅️ Précédent</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><a class="page-link">⬅️ Précédent</a></li>
+          {% endif %}
+
+          <li class="page-item disabled">
+            <a class="page-link">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</a>
+          </li>
+
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}">Suivant ➡️</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><a class="page-link">Suivant ➡️</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

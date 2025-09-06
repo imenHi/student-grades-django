@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Gestion Étudiant</title>
+    <link rel="stylesheet" href="{% static 'etudiant/css/bootstrap.css' %}">
+    <!-- Ajouter le lien vers Bootstrap Icons dans la section head de base.html -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #dadadcf9; 
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .sidebar {
+            height: 100vh;
+            position: fixed;
+            width: 220px;
+            background-color: #343a40;
+            padding-top: 20px;
+            left: 0;
+            z-index: 1000;
+            transition: left 0.3s ease;
+        }
+        .sidebar.closed {
+            left: -220px;
+        }
+        .sidebar a, .sidebar form button {
+            display: block;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            border: none;
+            background: none;
+            width: 100%;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .sidebar a:hover,
+        .sidebar form button:hover {
+            background-color: #495057;
+        }
+        .content {
+            margin-left: 230px;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+        }
+        .content.full-width {
+            margin-left: 30px;
+        }
+        #menu-toggle {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            font-size: 26px;
+            background-color: #343a40;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+    </style>
+
+</head>
+<body>
+
+<div id="menu-toggle">☰</div>
+
+<div id="sidebar" class="sidebar">
+    <h4 class="text-white text-center mb-4">Menu</h4>
+    <a href="/admin/">👤 Admin</a>
+    <a href="{% url 'ajouter_professeur' %}" class="btn btn-primary">➕Ajouter Professeur</a>
+    <a href="{% url 'liste_professeurs' %}" class="btn btn-info">👤Professeurs</a>
+    <a href="{% url 'addandshow' %}">➕ Ajouter Étudiant</a>
+    <a href="{% url 'liste_etudiants' %}">👥 Étudiants</a>
+    <a href="{% url 'ajouter_matiere' %}" class="btn btn-secondary">➕ Ajouter Matière</a>
+    
+    <a href="{% url 'liste_notes' %}">📄 Notes</a>
+    <a href="{% url 'statistiques' %}">📊 Statistiques</a>
+    <form method="post" action="/admin/logout/?next=/" style="margin: 0;">
+        {% csrf_token %}
+        <button type="submit">🚪 Déconnexion</button>
+    </form>
+</div>
+
+<div id="main-content" class="content">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- ✅ CDN version -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+
+<script>
+    const toggleBtn = document.getElementById("menu-toggle");
+    const sidebar = document.getElementById("sidebar");
+    const content = document.getElementById("main-content");
+
+    toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("closed");
+        content.classList.toggle("full-width");
+    });
+</script>
+
+</body>
+</html>

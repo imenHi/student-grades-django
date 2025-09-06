@@ -1,0 +1,81 @@
+{% extends "etudiant/base.html" %}
+
+{% block content %}
+  <div class="container mt-5">
+    <h2 class="text-center alert alert-info mb-4">Statistiques des Mentions</h2>
+
+    <!-- Bouton pour exporter l'image -->
+    <div class="text-end mb-4">
+      <button onclick="downloadChartImage()" class="btn btn-primary">
+        📊 Télécharger le Graphique (PNG)
+      </button>
+    </div>
+
+    <!-- Graphique -->
+    <div class="card shadow-sm p-4">
+      <canvas id="barChart" width="300" height="100"></canvas>
+    </div>
+  </div>
+
+  <!-- Script pour télécharger le graphique en image PNG -->
+  <script>
+    function downloadChartImage() {
+        const canvas = document.getElementById('barChart');
+        const image = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = image;
+        link.download = 'statistiques_mentions.png';
+        link.click();
+    }
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    const labels = {{ labels|safe }};  // Les mentions
+    const data = {{ data|safe }};      // Nombre d'étudiants par mention
+
+    const ctx = document.getElementById('barChart');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Nombre d\'étudiants par mention',
+                data: data,
+                backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Répartition des Mentions'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Nombre d\'étudiants'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Mentions'
+                    }
+                }
+            }
+        }
+    });
+  </script>
+{% endblock %}

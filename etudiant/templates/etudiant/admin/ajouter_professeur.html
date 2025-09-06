@@ -1,0 +1,37 @@
+{% extends "etudiant/base.html" %}
+{% load widget_tweaks %}
+{% block content %}
+<form method="POST">
+    {% csrf_token %}
+    <!-- Nom -->
+    <div class="mb-3">
+        <label for="nom" class="form-label">Nom</label>
+        <input type="text" class="form-control" id="nom" name="nom" required>
+    </div>
+
+    <!-- Prénom -->
+    <div class="mb-3">
+        <label for="prenom" class="form-label">Prénom</label>
+        <input type="text" class="form-control" id="prenom" name="prenom" required>
+    </div>
+
+    <!-- Email -->
+    <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" name="email" required>
+    </div>
+
+    <!-- Matière -->
+    <div class="mb-3">
+        <label for="id_matiere">Matière</label>
+        <select name="matiere" id="id_matiere" class="form-control">
+          <option value="">---------</option>
+          {% for matiere in matieres %}
+            <option value="{{ matiere.id }}">{{ matiere.nom }}</option>
+          {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+</form>
+{% endblock %}
